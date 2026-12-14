@@ -226,3 +226,44 @@ async def test_forecast_types_are_serializable(
 
     result = weather.get_forecasts_radar_service(True)
     all_serializable(result)
+
+import pprint
+
+
+
+@freeze_time(datetime.fromisoformat("2024-05-31T00:10:00+02:00"))
+async def test_forecast_daily_returns_unique_days(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+):
+    coordinator = IrmKmiCoordinator(hass, mock_config_entry)
+    forecast = json.loads(load_fixture("midnight-bug-31-05-2024T00-13.json"))
+    # forecast = json.loads(load_fixture("forecast.json"))
+    coordinator._api._api_data = forecast
+
+    coordinator.data = await coordinator.process_api_data()
+    weather = IrmKmiWeather(coordinator, mock_config_entry)
+
+    result = await weather.async_forecast_daily()
+
+    print(len(result), "days")
+    pprint.pp(result)
+
+    days = [forecast['datetime'] for forecast in result]
+
+    # days are unique
+    assert len(days) == len(set(days))
+    assert len(days) == 7
+
+@freeze_time(datetime.fromisoformat("2023-12-26T18:30:00+01:00"))
+async def test_forecast_daily_number_days(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+):
+    coordinator = IrmKmiCoordinator(hass, mock_config_entry)
+    forecast = json.loads(load_fixture("forecast.json"))
+    coordinator._api._api_data = forecast
+
+    coordinator.data = await coordinator.process_api_data()
+    weather = IrmKmiWeather(coordinator, mock_config_entry)
+
+    result = await weather.async_forecast_daily()
+    assert len(result) == 8
