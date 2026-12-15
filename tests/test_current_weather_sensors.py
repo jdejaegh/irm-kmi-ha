@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.irm_kmi import IrmKmiCoordinator
 from custom_components.irm_kmi.const import (

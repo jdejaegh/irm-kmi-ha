@@ -7,9 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util.dt import utcnow
 from custom_components.irm_kmi.irm_kmi_api.api import IrmKmiApiError
-from custom_components.irm_kmi.irm_kmi_api.data import CurrentWeatherData, IrmKmiRadarForecast
-from custom_components.irm_kmi.irm_kmi_api.pollen import PollenParser
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.irm_kmi.coordinator import IrmKmiCoordinator
 from custom_components.irm_kmi.data import ProcessedCoordinatorData

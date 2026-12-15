@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.const import CONF_ZONE
-from pytest_homeassistant_custom_component.common import MockConfigEntry, load_fixture
+from pytest_homeassistant.common import MockConfigEntry, load_fixture
 
 from custom_components.irm_kmi import OPTION_STYLE_STD
 from custom_components.irm_kmi.const import (
