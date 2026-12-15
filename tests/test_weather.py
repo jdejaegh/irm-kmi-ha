@@ -228,9 +228,6 @@ async def test_forecast_types_are_serializable(
     all_serializable(result)
 
 
-import pprint
-
-
 @freeze_time(datetime.fromisoformat("2024-05-31T00:10:00+02:00"))
 async def test_forecast_daily_returns_unique_days(
         hass: HomeAssistant, mock_config_entry: MockConfigEntry
@@ -243,10 +240,6 @@ async def test_forecast_daily_returns_unique_days(
     weather = IrmKmiWeather(coordinator, mock_config_entry)
 
     result = await weather.async_forecast_daily()
-
-    print(len(result), "days")
-    pprint.pp(result)
-
     days = [forecast['datetime'] for forecast in result]
 
     # days are unique
