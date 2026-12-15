@@ -47,7 +47,7 @@ def test_sensors_have_class():
     ],
 )
 async def test_current_rainfall_unit(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry, expected, filename
+        hass: HomeAssistant, mock_config_entry: MockConfigEntry, expected, filename
 ) -> None:
     hass.config.time_zone = "Europe/Brussels"
     coordinator = IrmKmiCoordinator(hass, mock_config_entry)

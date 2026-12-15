@@ -10,8 +10,8 @@ from tests.conftest import get_api_with_data
 
 
 async def test_pollen_error_leads_to_unavailable_on_first_call(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
+        hass: HomeAssistant,
+        mock_config_entry: MockConfigEntry,
 ) -> None:
     coordinator = IrmKmiCoordinator(hass, mock_config_entry)
     api = get_api_with_data("be_forecast_warning.json")

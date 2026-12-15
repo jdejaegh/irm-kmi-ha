@@ -26,9 +26,9 @@ from custom_components.irm_kmi.irm_kmi_api.const import (
 
 
 async def test_full_user_flow(
-    hass: HomeAssistant,
-    mock_setup_entry: MagicMock,
-    mock_get_forecast_in_benelux: MagicMock,
+        hass: HomeAssistant,
+        mock_setup_entry: MagicMock,
+        mock_get_forecast_in_benelux: MagicMock,
 ) -> None:
     """Test the full user configuration flow."""
     result = await hass.config_entries.flow.async_init(
@@ -58,9 +58,9 @@ async def test_full_user_flow(
 
 
 async def test_config_flow_out_benelux_zone(
-    hass: HomeAssistant,
-    mock_setup_entry: MagicMock,
-    mock_get_forecast_out_benelux: MagicMock,
+        hass: HomeAssistant,
+        mock_setup_entry: MagicMock,
+        mock_get_forecast_out_benelux: MagicMock,
 ) -> None:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
@@ -81,9 +81,9 @@ async def test_config_flow_out_benelux_zone(
 
 
 async def test_config_flow_with_api_error(
-    hass: HomeAssistant,
-    mock_setup_entry: MagicMock,
-    mock_get_forecast_api_error: MagicMock,
+        hass: HomeAssistant,
+        mock_setup_entry: MagicMock,
+        mock_get_forecast_api_error: MagicMock,
 ) -> None:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
@@ -123,7 +123,7 @@ async def test_config_flow_unknown_zone(hass: HomeAssistant) -> None:
 
 
 async def test_option_flow(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+        hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
     mock_config_entry.add_to_hass(hass)
 

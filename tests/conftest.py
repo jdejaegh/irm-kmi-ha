@@ -95,8 +95,8 @@ def mock_setup_entry() -> Generator[None, None, None]:
 def mock_get_forecast_in_benelux():
     """Mock a call to IrmKmiApiClient.get_forecasts_coord() so that it returns something valid and in the Benelux"""
     with patch(
-        "custom_components.irm_kmi.config_flow.IrmKmiApiClient.get_forecasts_coord",
-        return_value={"cityName": "Brussels"},
+            "custom_components.irm_kmi.config_flow.IrmKmiApiClient.get_forecasts_coord",
+            return_value={"cityName": "Brussels"},
     ):
         yield
 
@@ -105,8 +105,8 @@ def mock_get_forecast_in_benelux():
 def mock_get_forecast_out_benelux():
     """Mock a call to IrmKmiApiClient.get_forecasts_coord() so that it returns something outside Benelux"""
     with patch(
-        "custom_components.irm_kmi.config_flow.IrmKmiApiClient.get_forecasts_coord",
-        return_value={"cityName": "Outside the Benelux (Brussels)"},
+            "custom_components.irm_kmi.config_flow.IrmKmiApiClient.get_forecasts_coord",
+            return_value={"cityName": "Outside the Benelux (Brussels)"},
     ):
         yield
 
@@ -133,14 +133,14 @@ def mock_get_forecast_api_error_repair():
 
 @pytest.fixture()
 def mock_irm_kmi_api(
-    request: pytest.FixtureRequest,
+        request: pytest.FixtureRequest,
 ) -> Generator[None, MagicMock, None]:
     """Return a mocked IrmKmi api client."""
     fixture: str = "forecast.json"
 
     forecast = json.loads(load_fixture(fixture))
     with patch(
-        "custom_components.irm_kmi.coordinator.IrmKmiApiClientHa", autospec=True
+            "custom_components.irm_kmi.coordinator.IrmKmiApiClientHa", autospec=True
     ) as irm_kmi_api_mock:
         irm_kmi = irm_kmi_api_mock.return_value
         irm_kmi.get_forecasts_coord.return_value = forecast
@@ -150,14 +150,14 @@ def mock_irm_kmi_api(
 
 @pytest.fixture()
 def mock_irm_kmi_api_repair_in_benelux(
-    request: pytest.FixtureRequest,
+        request: pytest.FixtureRequest,
 ) -> Generator[None, MagicMock, None]:
     """Return a mocked IrmKmi api client."""
     fixture: str = "forecast.json"
 
     forecast = json.loads(load_fixture(fixture))
     with patch(
-        "custom_components.irm_kmi.repairs.IrmKmiApiClient", autospec=True
+            "custom_components.irm_kmi.repairs.IrmKmiApiClient", autospec=True
     ) as irm_kmi_api_mock:
         irm_kmi = irm_kmi_api_mock.return_value
         irm_kmi.get_forecasts_coord.return_value = forecast
@@ -166,14 +166,14 @@ def mock_irm_kmi_api_repair_in_benelux(
 
 @pytest.fixture()
 def mock_irm_kmi_api_repair_out_of_benelux(
-    request: pytest.FixtureRequest,
+        request: pytest.FixtureRequest,
 ) -> Generator[None, MagicMock, None]:
     """Return a mocked IrmKmi api client."""
     fixture: str = "forecast_out_of_benelux.json"
 
     forecast = json.loads(load_fixture(fixture))
     with patch(
-        "custom_components.irm_kmi.repairs.IrmKmiApiClient", autospec=True
+            "custom_components.irm_kmi.repairs.IrmKmiApiClient", autospec=True
     ) as irm_kmi_api_mock:
         irm_kmi = irm_kmi_api_mock.return_value
         irm_kmi.get_forecasts_coord.return_value = forecast
@@ -182,11 +182,11 @@ def mock_irm_kmi_api_repair_out_of_benelux(
 
 @pytest.fixture()
 def mock_exception_irm_kmi_api(
-    request: pytest.FixtureRequest,
+        request: pytest.FixtureRequest,
 ) -> Generator[None, MagicMock, None]:
     """Return a mocked IrmKmi api client."""
     with patch(
-        "custom_components.irm_kmi.coordinator.IrmKmiApiClientHa", autospec=True
+            "custom_components.irm_kmi.coordinator.IrmKmiApiClientHa", autospec=True
     ) as irm_kmi_api_mock:
         irm_kmi = irm_kmi_api_mock.return_value
         irm_kmi.refresh_forecasts_coord.side_effect = IrmKmiApiParametersError
@@ -202,7 +202,7 @@ def get_radar_animation_data() -> RadarAnimationData:
     sequence = [
         AnimationFrameData(
             time=datetime.fromisoformat("2023-12-26T18:30:00+00:00")
-            + timedelta(minutes=10 * i),
+                 + timedelta(minutes=10 * i),
             image=image_data,
             value=2,
             position=0.5,
