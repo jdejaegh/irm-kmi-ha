@@ -7,9 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util.dt import utcnow
 from custom_components.irm_kmi.irm_kmi_api.api import IrmKmiApiError
-from custom_components.irm_kmi.irm_kmi_api.data import CurrentWeatherData, IrmKmiRadarForecast
-from custom_components.irm_kmi.irm_kmi_api.pollen import PollenParser
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.irm_kmi.coordinator import IrmKmiCoordinator
 from custom_components.irm_kmi.data import ProcessedCoordinatorData
@@ -22,8 +20,8 @@ from tests.conftest import get_api_data, get_api_with_data
 
 
 async def test_jules_forgot_to_revert_update_interval_before_pushing(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
+        hass: HomeAssistant,
+        mock_config_entry: MockConfigEntry,
 ) -> None:
     coordinator = IrmKmiCoordinator(hass, mock_config_entry)
 
@@ -51,8 +49,8 @@ async def test_update_raises_when_cached_data_is_too_stale(
 
 
 async def test_refresh_succeed_even_when_pollen_and_radar_fail(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
+        hass: HomeAssistant,
+        mock_config_entry: MockConfigEntry,
 ):
     coordinator = IrmKmiCoordinator(hass, mock_config_entry)
     coordinator._api._api_data = get_api_data("forecast.json")

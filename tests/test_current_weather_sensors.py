@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.irm_kmi import IrmKmiCoordinator
 from custom_components.irm_kmi.const import (
@@ -47,7 +47,7 @@ def test_sensors_have_class():
     ],
 )
 async def test_current_rainfall_unit(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry, expected, filename
+        hass: HomeAssistant, mock_config_entry: MockConfigEntry, expected, filename
 ) -> None:
     hass.config.time_zone = "Europe/Brussels"
     coordinator = IrmKmiCoordinator(hass, mock_config_entry)

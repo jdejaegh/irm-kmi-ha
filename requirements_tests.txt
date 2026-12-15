@@ -1,5 +1,5 @@
-homeassistant==2026.10.0
-pytest_homeassistant_custom_component==0.13.371
+homeassistant==2026.12.2
+pytest-homeassistant==2026.12.2
 pytest
 freezegun
 isort

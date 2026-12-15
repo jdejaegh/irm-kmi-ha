@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry
-from pytest_homeassistant_custom_component.common import MockConfigEntry, load_fixture
+from pytest_homeassistant.common import MockConfigEntry, load_fixture
 
 from custom_components.irm_kmi import DOMAIN, IrmKmiCoordinator
 from custom_components.irm_kmi.const import (
@@ -22,7 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 async def get_repair_flow(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+        hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> OutOfBeneluxRepairFlow:
     hass.states.async_set(
         "zone.home",
@@ -47,7 +47,7 @@ async def get_repair_flow(
 
 
 async def test_repair_triggers_when_out_of_benelux(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+        hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
     hass.states.async_set(
         "zone.home",
@@ -79,9 +79,9 @@ async def test_repair_triggers_when_out_of_benelux(
 
 
 async def test_repair_flow(
-    hass: HomeAssistant,
-    mock_irm_kmi_api_repair_in_benelux: MagicMock,
-    mock_config_entry: MockConfigEntry,
+        hass: HomeAssistant,
+        mock_irm_kmi_api_repair_in_benelux: MagicMock,
+        mock_config_entry: MockConfigEntry,
 ) -> None:
     repair_flow = await get_repair_flow(hass, mock_config_entry)
     result = await repair_flow.async_step_init()
@@ -100,9 +100,9 @@ async def test_repair_flow(
 
 
 async def test_repair_flow_invalid_choice(
-    hass: HomeAssistant,
-    mock_irm_kmi_api_repair_in_benelux: MagicMock,
-    mock_config_entry: MockConfigEntry,
+        hass: HomeAssistant,
+        mock_irm_kmi_api_repair_in_benelux: MagicMock,
+        mock_config_entry: MockConfigEntry,
 ) -> None:
     repair_flow = await get_repair_flow(hass, mock_config_entry)
     result = await repair_flow.async_step_init()
@@ -118,9 +118,9 @@ async def test_repair_flow_invalid_choice(
 
 
 async def test_repair_flow_api_error(
-    hass: HomeAssistant,
-    mock_get_forecast_api_error_repair: MagicMock,
-    mock_config_entry: MockConfigEntry,
+        hass: HomeAssistant,
+        mock_get_forecast_api_error_repair: MagicMock,
+        mock_config_entry: MockConfigEntry,
 ) -> None:
     repair_flow = await get_repair_flow(hass, mock_config_entry)
     result = await repair_flow.async_step_init()
@@ -136,9 +136,9 @@ async def test_repair_flow_api_error(
 
 
 async def test_repair_flow_out_of_benelux(
-    hass: HomeAssistant,
-    mock_irm_kmi_api_repair_out_of_benelux: MagicMock,
-    mock_config_entry: MockConfigEntry,
+        hass: HomeAssistant,
+        mock_irm_kmi_api_repair_out_of_benelux: MagicMock,
+        mock_config_entry: MockConfigEntry,
 ) -> None:
     repair_flow = await get_repair_flow(hass, mock_config_entry)
     result = await repair_flow.async_step_init()
@@ -154,7 +154,7 @@ async def test_repair_flow_out_of_benelux(
 
 
 async def test_repair_flow_delete_entry(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+        hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
     repair_flow = await get_repair_flow(hass, mock_config_entry)
     result = await repair_flow.async_step_init()
@@ -162,8 +162,8 @@ async def test_repair_flow_delete_entry(
     assert result["type"] == FlowResultType.FORM
     assert len(hass.config_entries.async_entries(DOMAIN)) == 1
     assert (
-        hass.config_entries.async_entries(DOMAIN)[0].entry_id
-        == mock_config_entry.entry_id
+            hass.config_entries.async_entries(DOMAIN)[0].entry_id
+            == mock_config_entry.entry_id
     )
 
     user_input = {REPAIR_SOLUTION: REPAIR_OPT_DELETE}

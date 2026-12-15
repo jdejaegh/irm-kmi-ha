@@ -163,7 +163,11 @@ class IrmKmiWeather(CoordinatorEntity, WeatherEntity):
                     data[1]["native_templow"],
                 )
 
-        if len(data) > 0 and not data[0].get("is_daytime"):
+        if len(data) > 1 and not data[0].get("is_daytime"):
+            # Do not return duplicate days for daily forecasts.
+            # Data contains duplicate days early in the morning
+            if data[0].get("datetime") == data[1].get("datetime"):
+                return [f for f in data if f.get("is_daytime")]
             return data
         if (
             len(data) > 1
