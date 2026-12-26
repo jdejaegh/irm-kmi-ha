@@ -6,3 +6,5 @@ isort
 bumpver
 # turbojpeg is needed else test fails since at least 2026.1
 PyTurboJPEG
+# newer versions are not compatible with pytest-homeassistant 2026.12.2
+habluetooth==7.2.1
