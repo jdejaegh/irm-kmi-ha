@@ -173,7 +173,7 @@ class IrmKmiNextSunMove(CoordinatorEntity, SensorEntity):
     def native_value(self) -> datetime | None:
         """Return the timestamp for the next sunrise or sunset"""
         now = dt.now()
-        data: list[IrmKmiForecast] = self.coordinator.data.get("daily_forecast")
+        data: list[IrmKmiForecast] = self.coordinator.data.get("daily_forecast") or []
 
         upcoming = [
             datetime.fromisoformat(f.get(self._move))

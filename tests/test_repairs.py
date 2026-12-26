@@ -40,7 +40,7 @@ async def get_repair_flow(
 
     await coordinator._async_update_data()
     ir = issue_registry.async_get(hass)
-    issue = ir.async_get_issue(DOMAIN, "zone_moved")
+    issue = ir.async_get_issue(DOMAIN, f"zone_moved_{mock_config_entry.entry_id}")
     repair_flow = await async_create_fix_flow(hass, issue.issue_id, issue.data)
     repair_flow.hass = hass
     return repair_flow
@@ -66,7 +66,7 @@ async def test_repair_triggers_when_out_of_benelux(
 
     ir = issue_registry.async_get(hass)
 
-    issue = ir.async_get_issue(DOMAIN, "zone_moved")
+    issue = ir.async_get_issue(DOMAIN, f"zone_moved_{mock_config_entry.entry_id}")
 
     assert issue is not None
     assert issue.data == {

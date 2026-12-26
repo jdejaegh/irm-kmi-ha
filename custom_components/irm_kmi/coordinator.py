@@ -116,7 +116,7 @@ class IrmKmiCoordinator(TimestampDataUpdateCoordinator):
             issue_registry.async_create_issue(
                 self.hass,
                 DOMAIN,
-                "zone_moved",
+                f"zone_moved_{self.config_entry.entry_id}",
                 is_fixable=True,
                 severity=issue_registry.IssueSeverity.ERROR,
                 translation_key="zone_moved",
