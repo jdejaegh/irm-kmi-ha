@@ -40,7 +40,7 @@ async def test_update_raises_when_cached_data_is_too_stale(
 
     coordinator = IrmKmiCoordinator(hass, mock_config_entry)
     coordinator.data = ProcessedCoordinatorData()
-    coordinator.last_update_success_time = utcnow() - timedelta(hours=1)
+    coordinator._last_api_success_time = utcnow() - timedelta(hours=1)
     coordinator.update_interval = timedelta(minutes=7)
     coordinator._api.refresh_forecasts_coord = AsyncMock(side_effect=IrmKmiApiError)
 
