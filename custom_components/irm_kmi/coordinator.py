@@ -57,6 +57,7 @@ class IrmKmiCoordinator(TimestampDataUpdateCoordinator):
         self._zone = get_config_value(entry, CONF_ZONE)
         self._dark_mode = get_config_value(entry, CONF_DARK_MODE)
         self._style = get_config_value(entry, CONF_STYLE)
+        self._last_api_success_time = None
         self.shared_device_info = DeviceInfo(
             entry_type=DeviceEntryType.SERVICE,
             identifiers={(DOMAIN, entry.entry_id)},
@@ -91,8 +92,8 @@ class IrmKmiCoordinator(TimestampDataUpdateCoordinator):
 
         except IrmKmiApiError as err:
             if (
-                self.last_update_success_time is not None
-                and utcnow() - self.last_update_success_time
+                self._last_api_success_time is not None
+                and utcnow() - self._last_api_success_time
                 < 2.5 * self.update_interval
             ):
                 _LOGGER.warning(
@@ -102,8 +103,10 @@ class IrmKmiCoordinator(TimestampDataUpdateCoordinator):
 
             raise UpdateFailed(
                 f"Error communicating with API for general forecast: {err}. "
-                f"Last success time is: {self.last_update_success_time}"
+                f"Last success time is: {self._last_api_success_time}"
             )
+
+        self._last_api_success_time = utcnow()
 
         if self._api.get_city() in OUT_OF_BENELUX:
             _LOGGER.error(
