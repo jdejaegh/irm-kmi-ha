@@ -39,8 +39,6 @@ class IrmKmiRadar(CoordinatorEntity, Camera):
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = coordinator.shared_device_info
 
-        self._image_index = False
-
     @property
     def frame_interval(self) -> float:
         """Return the interval between frames of the mjpeg stream."""
@@ -58,8 +56,17 @@ class IrmKmiRadar(CoordinatorEntity, Camera):
 
     async def handle_async_still_stream(self, request: web.Request, interval: float) -> web.StreamResponse:
         """Generate an HTTP MJPEG stream from camera images."""
-        self._image_index = False
-        return await async_get_still_stream(request, self.get_animated_svg, self.content_type, interval)
+        # If this is not done this way, the live view can only be opened once
+        sent = False
+
+        async def image_once() -> bytes | None:
+            nonlocal sent
+            if sent:
+                return None
+            sent = True
+            return await self.get_animated_svg()
+
+        return await async_get_still_stream(request, image_once, self.content_type, interval)
 
     async def handle_async_mjpeg_stream(self, request: web.Request) -> web.StreamResponse:
         """Serve an HTTP MJPEG stream from the camera."""
@@ -67,12 +74,9 @@ class IrmKmiRadar(CoordinatorEntity, Camera):
 
     async def get_animated_svg(self) -> bytes | None:
         """Returns the animated svg for camera display"""
-        # If this is not done this way, the live view can only be opened once
-        self._image_index = not self._image_index
-        if self._image_index and self.coordinator.data.get('animation', None) is not None:
+        if self.coordinator.data.get('animation', None) is not None:
             return await self.coordinator.data.get('animation').get_animated()
-        else:
-            return None
+        return None
 
     @property
     def name(self) -> str:

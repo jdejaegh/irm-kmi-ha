@@ -76,6 +76,8 @@ class RainGraph:
         self._dwg_save: Drawing | None = None
         self._dwg_animated: Drawing | None = None
         self._dwg_still: Drawing | None = None
+        # get_still and get_animated both work on self._dwg and the shared image sequence
+        self._lock = asyncio.Lock()
 
     async def build(self) -> Self:
         """Build the rain graph by calling all the method in the right order.  Returns self when done"""
@@ -101,18 +103,19 @@ class RainGraph:
             raise ValueError("You need to call .build() before getting the SVG")
 
         _LOGGER.info(f"Get animated with _dwg_animated {self._dwg_animated}")
-        if self._dwg_animated is None:
-            clouds = self._download_clouds()
-            self._dwg = copy.deepcopy(self._dwg_save)
-            self._draw_current_fame_line()
-            self._draw_description_text()
-            try:
-                await clouds
-                self._insert_cloud_layer()
-            except IrmKmiApiError as err:
-                _LOGGER.warning(f"Could not download clouds from API: {err}")
-            await self._draw_location()
-            self._dwg_animated = self._dwg
+        async with self._lock:
+            if self._dwg_animated is None:
+                clouds = self._download_clouds()
+                self._dwg = copy.deepcopy(self._dwg_save)
+                self._draw_current_fame_line()
+                self._draw_description_text()
+                try:
+                    await clouds
+                    self._insert_cloud_layer()
+                except IrmKmiApiError as err:
+                    _LOGGER.warning(f"Could not download clouds from API: {err}")
+                await self._draw_location()
+                self._dwg_animated = self._dwg
         return self._get_svg_string(still_image=False)
 
     async def get_still(self) -> bytes:
@@ -128,19 +131,20 @@ class RainGraph:
 
         _LOGGER.info(f"Get still with _dwg_still {self._dwg_still}")
 
-        if self._dwg_still is None:
-            idx = self._animation_data['most_recent_image_idx']
-            cloud = self._download_clouds(idx)
-            self._dwg = copy.deepcopy(self._dwg_save)
-            self._draw_current_fame_line(idx)
-            self._draw_description_text(idx)
-            try:
-                await cloud
-                self._insert_cloud_layer(idx)
-            except IrmKmiApiError as err:
-                _LOGGER.warning(f"Could not download clouds from API: {err}")
-            await self._draw_location()
-            self._dwg_still = self._dwg
+        async with self._lock:
+            if self._dwg_still is None:
+                idx = self._animation_data['most_recent_image_idx']
+                cloud = self._download_clouds(idx)
+                self._dwg = copy.deepcopy(self._dwg_save)
+                self._draw_current_fame_line(idx)
+                self._draw_description_text(idx)
+                try:
+                    await cloud
+                    self._insert_cloud_layer(idx)
+                except IrmKmiApiError as err:
+                    _LOGGER.warning(f"Could not download clouds from API: {err}")
+                await self._draw_location()
+                self._dwg_still = self._dwg
         return self._get_svg_string(still_image=True)
 
     def get_hint(self) -> str:
