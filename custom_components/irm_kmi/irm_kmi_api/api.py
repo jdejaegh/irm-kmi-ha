@@ -140,8 +140,10 @@ class IrmKmiApiClient:
         else:
             headers["User-Agent"] = self._user_agent
 
-        if url in self._cache:
-            headers["If-None-Match"] = self._cache[url]["etag"]
+        # The query parameters are part of the resource (e.g. the location of the forecast)
+        cache_key = f"{url}?{urllib.parse.urlencode(params)}"
+        if cache_key in self._cache:
+            headers["If-None-Match"] = self._cache[cache_key]["etag"]
 
         try:
             async with async_timeout.timeout(60):
@@ -152,13 +154,13 @@ class IrmKmiApiClient:
 
                 if response.status == 304:
                     _LOGGER.debug(f"Cache hit for {url}")
-                    self._cache[url]["timestamp"] = time.time()
-                    return self._cache[url]["response"]
+                    self._cache[cache_key]["timestamp"] = time.time()
+                    return self._cache[cache_key]["response"]
 
                 if "ETag" in response.headers:
                     _LOGGER.debug(f"Saving in cache {url}")
                     r = await response.read()
-                    self._cache[url] = {
+                    self._cache[cache_key] = {
                         "etag": response.headers["ETag"],
                         "response": r,
                         "timestamp": time.time(),
@@ -536,6 +538,15 @@ class IrmKmiApiClientHa(IrmKmiApiClient):
         ):
             raise ValueError("Cannot create animation data")
 
+        # Frames without image or time cannot be displayed
+        animation_data = [
+            frame
+            for frame in animation_data
+            if frame is not None
+            and frame.get("uri") is not None
+            and frame.get("time") is not None
+        ]
+
         localisation = self._merge_url_and_params(
             localisation_layer_url,
             {"th": "d" if country == "NL" or not dark_mode else "n"},
@@ -545,7 +556,6 @@ class IrmKmiApiClientHa(IrmKmiApiClient):
                 frame.get("uri"), {"rs": STYLE_TO_PARAM_MAP[style]}
             )
             for frame in animation_data
-            if frame is not None and frame.get("uri") is not None
         ]
 
         radar_animation = RadarAnimationData(
@@ -562,9 +572,7 @@ class IrmKmiApiClientHa(IrmKmiApiClient):
         for idx, item in enumerate(animation_data):
             frame = AnimationFrameData(
                 image=images_from_api[idx],
-                time=datetime.fromisoformat(item.get("time"))
-                if item.get("time", None) is not None
-                else None,
+                time=datetime.fromisoformat(item.get("time")),
                 value=item.get("value", 0),
                 position=item.get("position", 0),
                 position_lower=item.get("positionLower", 0),
@@ -574,6 +582,10 @@ class IrmKmiApiClientHa(IrmKmiApiClient):
 
             if most_recent_frame is None and current_time < frame["time"]:
                 most_recent_frame = idx - 1 if idx > 0 else idx
+
+        # All the frames are in the past: the last one is the most recent
+        if most_recent_frame is None and len(sequence) > 0:
+            most_recent_frame = len(sequence) - 1
 
         radar_animation["sequence"] = sequence
         radar_animation["most_recent_image_idx"] = most_recent_frame
