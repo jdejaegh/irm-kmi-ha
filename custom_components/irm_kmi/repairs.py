@@ -47,6 +47,10 @@ class OutOfBeneluxRepairFlow(RepairsFlow):
             self._data["config_entry_id"]
         )
 
+        if config_entry is None:
+            # The config entry was deleted in the meantime: nothing left to repair
+            return self.async_create_entry(title="", data={})
+
         if user_input is not None:
             if user_input[REPAIR_SOLUTION] == REPAIR_OPT_MOVE:
                 if (zone := self.hass.states.get(self._data["zone"])) is None:

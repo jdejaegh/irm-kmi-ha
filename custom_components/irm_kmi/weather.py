@@ -199,7 +199,7 @@ class IrmKmiWeather(CoordinatorEntity, WeatherEntity):
         #  return { 'forecast': [...] }
         return [
             f
-            for f in self.coordinator.data.get("radar_forecast")
+            for f in self.coordinator.data.get("radar_forecast") or []
             if include_past_forecasts
             or datetime.fromisoformat(f.get("datetime")) >= now
         ]
@@ -221,6 +221,7 @@ class IrmKmiWeather(CoordinatorEntity, WeatherEntity):
         elif self._deprecated_forecast_as == OPTION_DEPRECATED_FORECAST_TWICE_DAILY:
             data = self.coordinator.data.get("daily_forecast")
 
+        data = data or []
         for forecast in data:
             for k in list(forecast.keys()):
                 if k.startswith("native_"):
