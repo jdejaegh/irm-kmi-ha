@@ -151,6 +151,8 @@ class IrmKmiWeather(CoordinatorEntity, WeatherEntity):
         data: list[Forecast] = self.coordinator.data.get("daily_forecast")
         if not isinstance(data, list):
             return None
+        # Do not modify the data of the coordinator, it is also used for the twice daily forecast
+        data = [f.copy() for f in data]
         if (
             len(data) > 1
             and not data[0].get("is_daytime")

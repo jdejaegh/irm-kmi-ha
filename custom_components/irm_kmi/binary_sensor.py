@@ -55,13 +55,13 @@ class IrmKmiWarning(CoordinatorEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         """Return the warning sensor attributes."""
-        attrs = {"warnings": self.coordinator.data.get("warnings", [])}
-
         now = dt.now()
-        for warning in attrs["warnings"]:
-            warning["is_active"] = (
-                warning.get("starts_at") < now < warning.get("ends_at")
-            )
+        attrs = {
+            "warnings": [
+                {**w, "is_active": w.get("starts_at") < now < w.get("ends_at")}
+                for w in self.coordinator.data.get("warnings", [])
+            ]
+        }
 
         attrs["active_warnings_friendly_names"] = ", ".join(
             [
